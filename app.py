@@ -9,7 +9,7 @@ csv_path = 'data/amazonsale.csv'
 
 # file exists check
 if not os.path.isfile(csv_path):
-    raise FileNotFoundError("The csv file  is missing.")
+    raise FileNotFoundError("The csv file is missing.")
 
 # read csv data
 df = pd.read_csv(csv_path)
@@ -60,8 +60,25 @@ def filter_data():
                          (df['rating'] >= min_rating) & 
                          (df['rating'] <= max_rating)]
     
-    # return filtered data
-    return jsonify(filtered_data=filtered_df.to_dict(orient='records'))
+    # summary calculations
+    total_items = filtered_df.shape[0]
+    average_price = filtered_df['discounted_price'].mean()
+    average_rating = filtered_df['rating'].mean()
+    most_popular_category = filtered_df['category'].mode()[0]  # Most frequent category
+    min_filtered_price = filtered_df['discounted_price'].min()
+    max_filtered_price = filtered_df['discounted_price'].max()
+
+    # prepare summary data
+    summary_data = {
+        'total_items': total_items,
+        'average_price': average_price,
+        'average_rating': average_rating,
+        'most_popular_category': most_popular_category,
+        'price_range': (min_filtered_price, max_filtered_price)
+    }
+
+    # return filtered data and summary
+    return jsonify(filtered_data=filtered_df.to_dict(orient='records'), summary=summary_data)
 
 if __name__ == '__main__':
     app.run(debug=True)
