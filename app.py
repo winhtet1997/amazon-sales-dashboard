@@ -35,20 +35,32 @@ def filter_data():
     category = request.form.get('category', 'all')
     min_price = float(request.form.get('min_price', 0))
     max_price = float(request.form.get('max_price', 1000000))
-    min_rating = float(request.form.get('min_rating', 0))
-
+    rating_range = request.form.get('rating_range', '0-3.5')
+    
+    # set rating based on selected range
+    if rating_range == '0-3.5':
+        min_rating, max_rating = 0, 3.5
+    elif rating_range == '3.6-4.5':
+        min_rating, max_rating = 3.6, 4.5
+    elif rating_range == '4.6-5':
+        min_rating, max_rating = 4.6, 5
+    else:
+        min_rating, max_rating = 0, 5  # default to all ratings
+    
     # apply filters
     if category == 'all':
-        filtered_df = df[(df['discounted_price'] >= min_price) &
-                         (df['discounted_price'] <= max_price) &
-                         (df['rating'] >= min_rating)]
+        filtered_df = df[(df['discounted_price'] >= min_price) & 
+                         (df['discounted_price'] <= max_price) & 
+                         (df['rating'] >= min_rating) & 
+                         (df['rating'] <= max_rating)]
     else:
-        filtered_df = df[(df['category'] == category) &
-                         (df['discounted_price'] >= min_price) &
-                         (df['discounted_price'] <= max_price) &
-                         (df['rating'] >= min_rating)]
-
-    # Return filtered data as JSON
+        filtered_df = df[(df['category'] == category) & 
+                         (df['discounted_price'] >= min_price) & 
+                         (df['discounted_price'] <= max_price) & 
+                         (df['rating'] >= min_rating) & 
+                         (df['rating'] <= max_rating)]
+    
+    # return filtered data
     return jsonify(filtered_data=filtered_df.to_dict(orient='records'))
 
 if __name__ == '__main__':

@@ -12,21 +12,18 @@ document.addEventListener('DOMContentLoaded', function () {
         // get filtered values
         const selectedCategory = document.getElementById('category').value;
         const priceRange = document.getElementById('price_range').value.split('-');
-        const minPrice = priceRange[0] === '>' ? 50000 : parseInt(priceRange[0]);
-        const maxPrice = priceRange[0] === '>' ? Infinity : parseInt(priceRange[1]);
-
-        const ratingRange = document.getElementById('rating_range').value.split('-');
-        const minRating = parseFloat(ratingRange[0]);
-        const maxRating = parseFloat(ratingRange[1]);
-
+        const minPrice = priceRange[0] === '>' ? 10000 : (isNaN(parseInt(priceRange[0])) ? 0 : parseInt(priceRange[0]));
+        const maxPrice = priceRange[0] === '>' ? Infinity : (isNaN(parseInt(priceRange[1])) ? 1000000 : parseInt(priceRange[1]));
+    
+        const ratingRange = document.getElementById('rating_range').value;
+    
         // prepare data to pass to Flask
         const formData = new FormData();
         formData.append('category', selectedCategory);
         formData.append('min_price', minPrice);
         formData.append('max_price', maxPrice);
-        formData.append('min_rating', minRating);
-        formData.append('max_rating', maxRating);
-
+        formData.append('rating_range', ratingRange);
+    
         // send filtered data to backend and update the chart
         fetch('/filter', {
             method: 'POST',
@@ -36,20 +33,42 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(responseData => {
             const productNames = responseData.filtered_data.map(product => product.product_name);
             const productPrices = responseData.filtered_data.map(product => product.discounted_price);
+            const productRatings = responseData.filtered_data.map(product => product.rating);
 
+            // colors based on rating
+            productRatings.forEach((rating, index) => {
+                if (rating >= 4.5) colors[index] = 'green';    // High ratings -> Green
+                else if (rating >= 3.5) colors[index] = 'yellow';  // Mid ratings -> Yellow
+                else if (rating < 3.5) colors[index] = 'red';    // Low ratings -> Red
+            });
+    
             // create a bar chart by using Plotly with filtered data
             const chartData = {
-                x: productNames,
+                x: productNames.map(name => name.length > 10 ? name.slice(0, 10) + '...' : name),
                 y: productPrices,
-                type: 'bar'
+                type: 'bar',
+                text: productNames,
+                hoverinfo: 'text',
+                marker: {
+                    color: colors,
+                },
             };
-
+    
             const chartLayout = {
                 title: 'Sales Price by Product',
-                xaxis: { title: 'Product Name' },
-                yaxis: { title: 'Price' }
+                xaxis: {
+                    title: 'Product Name',
+                    tickangle: -45, // Tilt x-axis labels for easy to read
+                },
+                yaxis: {
+                    title: 'Price',
+                    range: [minPrice, maxPrice],
+                },
+                margin: {
+                    b: 100,
+                },
             };
-
+    
             Plotly.newPlot('chart', [chartData], chartLayout);
         })
         .catch(error => console.error('Error fetching data:', error));
