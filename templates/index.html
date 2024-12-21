@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon Product Analytics Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center my-4">Amazon Product Analytics Dashboard</h1>
+
+        <!-- Filters -->
+        <div class="row">
+            <!-- Categories -->
+            <div class="col-md-4">
+                <label for="product_category">Select Category:</label>
+                <select id="category" class="form-control category-select">
+                    <option value="all">All Categories</option>
+                    {% for category in categories %}
+                        <option value="{{ category }}">{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Price Range -->
+            <div class="col-md-4">
+                <label for="price_range">Select Price Range:</label>
+                <input type="range" id="price_range" min="0" max="1000" step="1" class="form-control">
+                <span id="price_value" class="range-display">$0</span>
+            </div>
+
+            <!-- Rating Range -->
+            <div class="col-md-4">
+                <label for="rating_range">Select Rating Range:</label>
+                <input type="range" id="rating_range" min="0" max="5" step="0.1" class="form-control">
+                <span id="rating_value" class="range-display">0.0</span>
+            </div>
+        </div>
+
+        <div id="chart" class="my-4">
+        </div>
+
+        <!-- footer -->
+        <footer class="text-center mt-5">
+            <p>&copy; Amazon Sales Dashboard. Developed by Win Win Htet.</p>
+        </footer>
+
+        <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    </div>
+</body>
+</html>
