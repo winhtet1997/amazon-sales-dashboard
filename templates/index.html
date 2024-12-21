@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Amazon Product Analytics Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
 </head>
 <body>
     <div class="container">
@@ -15,7 +16,7 @@
             <!-- Categories -->
             <div class="col-md-4">
                 <label for="product_category">Select Category:</label>
-                <select id="category" class="form-control category-select">
+                <select id="category" class="form-control category-select dropdown">
                     <option value="all">All Categories</option>
                     {% for category in categories %}
                         <option value="{{ category }}">{{ category }}</option>
@@ -26,16 +27,31 @@
             <!-- Price Range -->
             <div class="col-md-4">
                 <label for="price_range">Select Price Range:</label>
-                <input type="range" id="price_range" min="0" max="1000" step="1" class="form-control">
-                <span id="price_value" class="range-display">$0</span>
+                <select id="price_range" class="form-control dropdown">
+                    <option value="0-500">0 - 500</option>
+                    <option value="501-5000">501 - 5000</option>
+                    <option value="5001-50000">5001 - 50000</option>
+                    <option value=">50000">> 50000</option>
+                </select>
             </div>
 
             <!-- Rating Range -->
             <div class="col-md-4">
-                <label for="rating_range">Select Rating Range:</label>
-                <input type="range" id="rating_range" min="0" max="5" step="0.1" class="form-control">
-                <span id="rating_value" class="range-display">0.0</span>
+                <label for="rating_range">Select Rating:</label>
+                <select id="rating_range" class="form-control dropdown">
+                    <option value="0-1">0 - 1</option>
+                    <option value="1-2">1 - 2</option>
+                    <option value="2-3">2 - 3</option>
+                    <option value="3-4">3 - 4</option>
+                    <option value="4-5">4 - 5</option>
+                    <option value="5-6">5 - 6</option>
+                    <option value="6-7">6 - 7</option>
+                    <option value="7-8">7 - 8</option>
+                    <option value="8-9">8 - 9</option>
+                    <option value="9-10">9 - 10</option>
+                </select>
             </div>
+        </div>
         </div>
 
         <div id="chart" class="my-4">

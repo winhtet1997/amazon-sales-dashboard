@@ -26,6 +26,10 @@ h1 {
     border-radius: 5px;
 }
 
+.dropdown {
+    margin-bottom: 10px;
+}
+
 input[type="range"] {
     width: 100%;
     margin: 10px 0;
@@ -46,8 +50,9 @@ select.form-control {
 }
 
 #chart {
+    width: 960px;
     height: 400px;
-    margin-top: 40px;
+    margin: 40px auto;
     padding: 10px;
     border-radius: 8px;
     border: 1px solid #ddd;
